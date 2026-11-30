@@ -8,8 +8,5 @@ spring:
     encoding:
       charset: UTF-8
       force: true
-
-app:
-  welcome:
-    name: Spring Boot
-    count: 2
+  jpa:
+    open-in-view: false

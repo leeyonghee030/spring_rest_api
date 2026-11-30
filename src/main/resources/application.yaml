@@ -1,0 +1,10 @@
+server:
+  port: 8080
+
+spring:
+  profiles:
+    default: dev
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true

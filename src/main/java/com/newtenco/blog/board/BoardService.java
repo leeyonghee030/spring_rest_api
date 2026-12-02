@@ -3,10 +3,11 @@ package com.newtenco.blog.board;
 import com.newtenco.blog.core.handler.ApiException;
 import com.newtenco.blog.core.util.ErrorCode;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -15,10 +16,12 @@ public class BoardService {
 
     private final BoardRepository boardRepository;
 
-    public List<BoardResponse.ListDTO> 글목록() {
-        return boardRepository.findAllJoinUser().stream()
-                .map(BoardResponse.ListDTO::new)
-                .toList();
+    public BoardResponse.PageDTO 글목록(Integer page, String keyword) {
+        if (page < 0) {
+            throw new ApiException(ErrorCode.INVALID_INPUT);
+        }
+        Pageable pageable = PageRequest.of(page, 3, Sort.by(Sort.Direction.DESC, "id"));
+        return new BoardResponse.PageDTO(boardRepository.findAllJoinUser(keyword, pageable));
     }
 
     public BoardResponse.DetailDTO 글상세(Integer id) {

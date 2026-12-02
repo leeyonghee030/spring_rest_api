@@ -20,3 +20,6 @@ spring:
   sql:
     init:
       data-locations: classpath:db/data.sql
+logging:
+  level:
+    org.springframework.security.web.DefaultSecurityFilterChain: debug

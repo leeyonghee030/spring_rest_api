@@ -10,3 +10,7 @@ spring:
       force: true
   jpa:
     open-in-view: false
+
+app:
+  jwt:
+    access-token-expiration: 30m

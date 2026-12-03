@@ -9,6 +9,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -43,5 +44,27 @@ class ErrorResponseIntegrationTest {
                 .andExpect(jsonPath("$.status").value(405))
                 .andExpect(jsonPath("$.msg").value("지원하지 않는 요청 방식입니다"))
                 .andExpect(jsonPath("$.body.code").value("METHOD_NOT_ALLOWED"));
+    }
+
+    @Test
+    @DisplayName("JSON이 아닌 본문은 415 MEDIA_TYPE_NOT_SUPPORTED이다")
+    void mediaTypeNotSupported() throws Exception {
+        mockMvc.perform(post("/join")
+                        .contentType(MediaType.TEXT_PLAIN)
+                        .content("love"))
+                .andExpect(status().isUnsupportedMediaType())
+                .andExpect(jsonPath("$.status").value(415))
+                .andExpect(jsonPath("$.body.code").value("MEDIA_TYPE_NOT_SUPPORTED"));
+    }
+
+    @Test
+    @DisplayName("문법이 깨진 JSON 본문은 400 INVALID_INPUT이다")
+    void brokenJson() throws Exception {
+        mockMvc.perform(post("/join")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"love\","))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.body.code").value("INVALID_INPUT"));
     }
 }

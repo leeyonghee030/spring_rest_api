@@ -5,6 +5,7 @@ import com.newtenco.blog.core.util.Resp;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -21,6 +22,12 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<Resp<Resp.ErrorBody>> exTypeMismatch(MethodArgumentTypeMismatchException e) {
+        return Resp.fail(ErrorCode.INVALID_INPUT);
+    }
+
+    // 요청 본문을 JSON으로 읽지 못했다(문법이 깨진 JSON, 본문 없음 등)
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<Resp<Resp.ErrorBody>> exNotReadable(HttpMessageNotReadableException e) {
         return Resp.fail(ErrorCode.INVALID_INPUT);
     }
 
@@ -42,6 +49,7 @@ public class GlobalExceptionHandler {
         return switch (status.value()) {
             case 404 -> ErrorCode.API_NOT_FOUND;
             case 405 -> ErrorCode.METHOD_NOT_ALLOWED;
+            case 415 -> ErrorCode.MEDIA_TYPE_NOT_SUPPORTED;
             default -> null;
         };
     }
